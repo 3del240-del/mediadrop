@@ -1,0 +1,24 @@
+# Render blueprint. Push the repo, then "New > Blueprint" and point it here.
+services:
+  - type: web
+    name: mediadrop
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: starter          # free works too, but sleeps and has less CPU
+    region: frankfurt      # closest Render region to Egypt
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: MAX_FILESIZE_MB
+        value: "250"
+      - key: MAX_CONCURRENT_JOBS
+        value: "2"
+      - key: JOB_TTL_MINUTES
+        value: "45"
+      - key: MAX_VIDEO_MINUTES
+        value: "90"
+      # Optional, for YouTube bot checks / TikTok IP blocks:
+      # - key: YTDLP_COOKIES_B64
+      #   sync: false
+      # - key: YTDLP_PROXY
+      #   sync: false

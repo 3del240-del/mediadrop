@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0e14">
+  <meta name="description" content="نزّل فيديوهات يوتيوب وتيك توك وفيسبوك بأي جودة، صوت بس أو فيديو من غير صوت، واعمل استيكرات واتساب متحركة.">
+  <title>سحب — تنزيل فيديوهات واستيكرات</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icon.svg">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app">
+    <header class="top">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">س</div>
+        <div class="brand-text">
+          <h1>سحب</h1>
+          <p>يوتيوب · تيك توك · فيسبوك</p>
+        </div>
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab is-active" role="tab" data-tab="download" aria-selected="true">تحميل فيديو</button>
+      <button class="tab" role="tab" data-tab="sticker" aria-selected="false">استيكر واتساب</button>
+    </nav>
+
+    <!-- ------------------------------------------------------- download -->
+    <section id="panel-download" class="panel is-active" role="tabpanel">
+      <div class="field">
+        <input id="dl-url" class="input" type="url" inputmode="url" autocomplete="off"
+               spellcheck="false" placeholder="الصق لينك الفيديو هنا">
+        <button id="dl-paste" class="chip-btn" type="button">لصق</button>
+      </div>
+      <div class="platform-row">
+        <span class="pill" data-platform="youtube">يوتيوب</span>
+        <span class="pill" data-platform="tiktok">تيك توك</span>
+        <span class="pill" data-platform="facebook">فيسبوك</span>
+      </div>
+      <button id="dl-fetch" class="btn btn-primary" type="button">هات الفيديو</button>
+
+      <article id="dl-info" class="card hidden">
+        <div class="media-row">
+          <img id="dl-thumb" class="thumb" alt="" loading="lazy">
+          <div class="media-meta">
+            <h2 id="dl-title" class="media-title"></h2>
+            <p id="dl-sub" class="media-sub"></p>
+          </div>
+        </div>
+
+        <h3 class="label">هنزّل إيه؟</h3>
+        <div class="modes" role="radiogroup">
+          <button class="mode is-active" data-mode="both" role="radio" aria-checked="true">
+            <span class="mode-icon">▶</span>
+            <span class="mode-name">فيديو + صوت</span>
+            <span class="mode-hint">الملف كامل</span>
+          </button>
+          <button class="mode" data-mode="video" role="radio" aria-checked="false">
+            <span class="mode-icon">▢</span>
+            <span class="mode-name">فيديو من غير صوت</span>
+            <span class="mode-hint">صامت</span>
+          </button>
+          <button class="mode" data-mode="audio" role="radio" aria-checked="false">
+            <span class="mode-icon">♪</span>
+            <span class="mode-name">صوت بس</span>
+            <span class="mode-hint">MP3</span>
+          </button>
+        </div>
+
+        <h3 id="quality-label" class="label">الجودة</h3>
+        <div id="dl-qualities" class="qualities"></div>
+
+        <button id="dl-start" class="btn btn-primary" type="button">نزّل</button>
+      </article>
+
+      <article id="dl-progress" class="card hidden" aria-live="polite">
+        <div class="progress-head">
+          <span id="dl-stage">جاري التحميل…</span>
+          <span id="dl-pct" class="mono">0%</span>
+        </div>
+        <div class="bar"><div id="dl-bar" class="bar-fill"></div></div>
+        <p class="hint">سيب الصفحة مفتوحة لحد ما يخلص.</p>
+      </article>
+
+      <article id="dl-result" class="card hidden" aria-live="polite">
+        <div class="done-head"><span class="tick">✓</span><span>الملف جاهز</span></div>
+        <p id="dl-file" class="file-line"></p>
+        <div class="actions">
+          <a id="dl-save" class="btn btn-primary" download>حفظ على الجهاز</a>
+          <a id="dl-open" class="btn btn-ghost" target="_blank" rel="noopener">فتح</a>
+        </div>
+      </article>
+    </section>
+
+    <!-- -------------------------------------------------------- sticker -->
+    <section id="panel-sticker" class="panel" role="tabpanel" hidden>
+      <div class="field">
+        <input id="st-url" class="input" type="url" inputmode="url" autocomplete="off"
+               spellcheck="false" placeholder="لينك الفيديو اللي هيبقى استيكر">
+        <button id="st-paste" class="chip-btn" type="button">لصق</button>
+      </div>
+      <button id="st-fetch" class="btn btn-primary" type="button">هات الفيديو</button>
+
+      <article id="st-info" class="card hidden">
+        <div class="media-row">
+          <img id="st-thumb" class="thumb" alt="" loading="lazy">
+          <div class="media-meta">
+            <h2 id="st-title" class="media-title"></h2>
+            <p id="st-sub" class="media-sub"></p>
+          </div>
+        </div>
+
+        <h3 class="label">ابدأ من الثانية</h3>
+        <div class="slider-row">
+          <input id="st-start" class="range" type="range" min="0" max="10" step="1" value="0">
+          <output id="st-start-out" class="mono">0 ث</output>
+        </div>
+
+        <h3 class="label">مدة الاستيكر</h3>
+        <div id="st-durations" class="qualities">
+          <button class="qual is-active" data-dur="2">٢ ثانية</button>
+          <button class="qual" data-dur="3">٣ ثواني</button>
+          <button class="qual" data-dur="5">٥ ثواني</button>
+          <button class="qual" data-dur="10">١٠ ثواني</button>
+        </div>
+
+        <label class="check">
+          <input id="st-with-audio" type="checkbox" checked>
+          <span>نزّل صوت المقطع كمان (MP3)</span>
+        </label>
+
+        <p class="hint">واتساب مش بيدعم صوت في الاستيكر. الاستيكر بيطلع متحرك من غير صوت، والصوت بينزل لوحده.</p>
+        <button id="st-start-btn" class="btn btn-primary" type="button">اعمل الاستيكر</button>
+      </article>
+
+      <article id="st-progress" class="card hidden" aria-live="polite">
+        <div class="progress-head">
+          <span id="st-stage">جاري التجهيز…</span>
+          <span id="st-pct" class="mono">0%</span>
+        </div>
+        <div class="bar"><div id="st-bar" class="bar-fill"></div></div>
+      </article>
+
+      <article id="st-result" class="card hidden" aria-live="polite">
+        <div class="done-head"><span class="tick">✓</span><span>الاستيكر جاهز</span></div>
+        <div class="sticker-preview"><img id="st-preview" alt="معاينة الاستيكر"></div>
+        <p id="st-file" class="file-line"></p>
+        <div class="actions">
+          <a id="st-save" class="btn btn-primary" download>حفظ الاستيكر</a>
+          <a id="st-audio" class="btn btn-ghost hidden" download>تحميل الصوت MP3</a>
+        </div>
+        <p class="hint">تحفظه في الصور، وتضيفه في واتساب من: الملصقات ← إضافة ملصق.</p>
+      </article>
+    </section>
+
+    <footer class="foot">
+      <p>الموقع بيعتمد على yt-dlp. لو موقع رفض الطلب، ده حجب من السيرفر مش من التطبيق.</p>
+    </footer>
+  </div>
+
+  <div id="toast" class="toast" role="alert" hidden></div>
+  <script src="/app.js" type="module"></script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "name": "MediDrop — سحب",
+  "short_name": "سحب",
+  "description": "تنزيل فيديوهات يوتيوب وتيك توك وفيسبوك، واستيكرات واتساب.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#080b11",
+  "theme_color": "#080b11",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
