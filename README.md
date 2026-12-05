@@ -79,6 +79,9 @@ Netlify. Fly.io / Railway / a €4 VPS work the same way as Render (Dockerfile i
 | `YTDLP_COOKIES_B64` | — | the same file, base64-encoded, for env-var-only hosts |
 | `YTDLP_PROXY` | — | e.g. `http://user:pass@host:port` (fixes TikTok IP blocks) |
 | `YTDLP_RATE_LIMIT` | — | bandwidth cap per download, e.g. `3M` (keeps one job from eating the box) |
+| `JOBS_PER_IP_PER_HOUR` | `6` | jobs one visitor can start per hour |
+| `JOBS_PER_IP_PER_DAY` | `20` | jobs one visitor can start per day |
+| `JOBS_GLOBAL_PER_DAY` | `120` | jobs the whole site accepts per day (the free-tier ceiling) |
 
 ## The two real-world blockers
 
@@ -113,8 +116,10 @@ version is visible at `/api/health`.
 - **Legal:** downloading from YouTube/TikTok/Facebook breaks their terms of service. Hosting a
   public downloader can get the domain blocked, the hosting account suspended, and in some
   countries creates real liability. Keep it private (a link only you and friends use) or add auth.
-- **No auth on the API.** Anyone with the URL can burn your server's CPU and bandwidth. Add a
-  password / IP allowlist / Cloudflare Access before making it public.
+- **No auth on the API.** Anyone with the URL can burn your server's CPU and bandwidth. Three
+  counters guard it (jobs per IP per hour, per IP per day, and a site-wide daily cap, all in
+  `server/limits.js`, all configurable). They return a clean Arabic 429, not a crash. For real
+  traffic, add Cloudflare in front or a queue with a worker.
 - **Rate limits and IP blocks** are per-server-IP. Heavy use gets throttled by the platforms.
 - **Ephemeral storage.** Files live in `WORK_DIR` and disappear after `JOB_TTL_MINUTES` or on
   redeploy. Nothing is kept.

@@ -4,7 +4,7 @@ services:
     name: mediadrop
     runtime: docker
     dockerfilePath: ./Dockerfile
-    plan: starter          # free works too, but sleeps and has less CPU
+    plan: free             # $0: sleeps after 15 min idle, weaker CPU
     region: frankfurt      # closest Render region to Egypt
     healthCheckPath: /api/health
     autoDeploy: true
@@ -17,6 +17,12 @@ services:
         value: "45"
       - key: MAX_VIDEO_MINUTES
         value: "90"
+      - key: JOBS_PER_IP_PER_HOUR
+        value: "6"
+      - key: JOBS_PER_IP_PER_DAY
+        value: "20"
+      - key: JOBS_GLOBAL_PER_DAY
+        value: "120"
       # Optional, for YouTube bot checks / TikTok IP blocks:
       # - key: YTDLP_COOKIES_B64
       #   sync: false

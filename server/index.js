@@ -9,6 +9,7 @@ import { friendlyError, initCookies, probe, run, YTDLP } from './ytdlp.js';
 import {
   WORK_DIR, extraView, fileFor, getJob, jobView, startDownload, startSticker, stats,
 } from './jobs.js';
+import { limitInfo, takeJobSlot } from './limits.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = path.join(__dirname, '..', 'public');
@@ -117,7 +118,7 @@ const server = http.createServer(async (req, res) => {
 
   try {
     if (p === '/api/health') {
-      return sendJson(res, 200, { ok: true, ytdlp: ytdlpVersion, cookies: Boolean(COOKIES), ...stats() });
+      return sendJson(res, 200, { ok: true, ytdlp: ytdlpVersion, cookies: Boolean(COOKIES), ...stats(), limits: limitInfo() });
     }
 
     if (p === '/api/config' && req.method === 'GET') {
@@ -129,6 +130,7 @@ const server = http.createServer(async (req, res) => {
         maxFilesizeMb: Number(process.env.MAX_FILESIZE_MB || 250),
         maxVideoMinutes: Number(process.env.MAX_VIDEO_MINUTES || 90),
         sticker: { maxSeconds: 10, maxBytes: 500 * 1024, size: 512 },
+        limits: limitInfo(),
       });
     }
 
@@ -141,6 +143,11 @@ const server = http.createServer(async (req, res) => {
 
     if (p === '/api/download' && req.method === 'POST') {
       if (throttled(ip)) return sendJson(res, 429, { error: 'طلبات كتير في وقت قصير. استنى دقيقة وجرّب.' });
+      const slot = takeJobSlot(ip);
+      if (!slot.ok) {
+        res.setHeader('retry-after', String(slot.retryAfter || 600));
+        return sendJson(res, slot.status, { error: slot.error });
+      }
       const body = await readJson(req);
       const job = await startDownload({ url: body.url, mode: body.mode, quality: body.quality });
       return sendJson(res, 202, jobView(job));
@@ -148,6 +155,11 @@ const server = http.createServer(async (req, res) => {
 
     if (p === '/api/sticker' && req.method === 'POST') {
       if (throttled(ip)) return sendJson(res, 429, { error: 'طلبات كتير في وقت قصير. استنى دقيقة وجرّب.' });
+      const slot = takeJobSlot(ip);
+      if (!slot.ok) {
+        res.setHeader('retry-after', String(slot.retryAfter || 600));
+        return sendJson(res, slot.status, { error: slot.error });
+      }
       const body = await readJson(req);
       const job = await startSticker({
         url: body.url,
